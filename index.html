@@ -2,17 +2,125 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#8b5cf6" />
+    <meta name="theme-color" content="#121212" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="CinePulse" />
     <link rel="manifest" href="/manifest.json" />
-    <title>CinePulse: Mobile Movie Soundtracks & Offline Player</title>
+    <title>CinePulse: Mobile Music & Soundtracks Player</title>
+    <style>
+      /* Animated Splash Screen Styles */
+      #app-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        background-color: #121212;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #ffffff;
+      }
+      .splash-logo-container {
+        position: relative;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #1DB954 0%, #065f46 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 35px rgba(29, 185, 84, 0.5);
+        animation: pulseGlow 1.8s ease-in-out infinite alternate;
+        margin-bottom: 24px;
+      }
+      .equalizer-bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        height: 32px;
+      }
+      .eq-bar {
+        width: 5px;
+        background-color: #000000;
+        border-radius: 3px;
+        animation: eqJump 0.8s ease-in-out infinite alternate;
+      }
+      .eq-bar:nth-child(1) { height: 18px; animation-delay: 0.1s; }
+      .eq-bar:nth-child(2) { height: 28px; animation-delay: 0.3s; }
+      .eq-bar:nth-child(3) { height: 14px; animation-delay: 0.2s; }
+      .eq-bar:nth-child(4) { height: 24px; animation-delay: 0.4s; }
+
+      .splash-title {
+        font-size: 24px;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        color: #ffffff;
+        margin-bottom: 6px;
+      }
+      .splash-subtitle {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #1DB954;
+        margin-bottom: 32px;
+      }
+
+      .splash-loader-bar {
+        width: 140px;
+        height: 3px;
+        background-color: #242424;
+        border-radius: 3px;
+        overflow: hidden;
+        position: relative;
+      }
+      .splash-loader-progress {
+        width: 40%;
+        height: 100%;
+        background-color: #1DB954;
+        border-radius: 3px;
+        position: absolute;
+        animation: loaderSlide 1.2s ease-in-out infinite alternate;
+      }
+
+      @keyframes pulseGlow {
+        from { transform: scale(0.96); box-shadow: 0 0 20px rgba(29, 185, 84, 0.3); }
+        to { transform: scale(1.06); box-shadow: 0 0 45px rgba(29, 185, 84, 0.7); }
+      }
+      @keyframes eqJump {
+        0% { height: 10px; }
+        100% { height: 30px; }
+      }
+      @keyframes loaderSlide {
+        from { left: 0%; }
+        to { left: 60%; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="app-splash">
+        <div class="splash-logo-container">
+          <div class="equalizer-bars">
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+          </div>
+        </div>
+        <div class="splash-title">CinePulse</div>
+        <div class="splash-subtitle">High Fidelity Music Engine</div>
+        <div class="splash-loader-bar">
+          <div class="splash-loader-progress"></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

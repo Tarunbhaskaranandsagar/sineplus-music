@@ -1,22 +1,24 @@
 {
   "short_name": "CinePulse",
-  "name": "CinePulse Movie Soundtracks & Offline Player",
+  "name": "CinePulse Full Songs & Offline Player",
   "icons": [
     {
-      "src": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=192&auto=format&fit=crop&q=80",
-      "type": "image/jpeg",
-      "sizes": "192x192"
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
     },
     {
-      "src": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=512&auto=format&fit=crop&q=80",
-      "type": "image/jpeg",
-      "sizes": "512x512"
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
     }
   ],
   "start_url": ".",
-  "background_color": "#0d0f17",
-  "theme_color": "#8b5cf6",
+  "background_color": "#121212",
+  "theme_color": "#1DB954",
   "display": "standalone",
   "orientation": "portrait",
-  "description": "Listen to movie soundtracks uninterrupted, track your most heard songs, and download tracks for offline mobile playback."
+  "description": "Listen to full-length 320kbps songs uninterrupted, track your top heard songs, and download tracks for offline playback."
 }

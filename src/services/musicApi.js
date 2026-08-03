@@ -4,7 +4,7 @@
 
 import CryptoJS from 'crypto-js';
 
-const SAAVN_API = '/saavn-api'; // Proxied through Vite to bypass CORS
+const SAAVN_API = '/saavn-api'; // Proxied through Vite locally & vercel.json on Vercel
 const DES_KEY = '38346591'; // JioSaavn's public DES key
 
 /**
@@ -38,54 +38,65 @@ export const fetchMovieTracksFromApi = async (searchTerm = 'trending songs') => 
   if (!searchTerm || !searchTerm.trim()) return DEFAULT_CATALOG;
 
   const query = searchTerm.trim();
+  const directSaavnUrl = `https://www.jiosaavn.com/api.php?__call=search.getResults&p=1&q=${encodeURIComponent(query)}&_format=json&_marker=0&ctx=wap6dot0&n=25`;
 
-  // 1. Search JioSaavn — returns exact Bollywood/Hindi/Punjabi songs
-  try {
-    const url = `${SAAVN_API}?__call=search.getResults&p=1&q=${encodeURIComponent(query)}&_format=json&_marker=0&ctx=wap6dot0&n=25`;
-    const res = await fetch(url);
+  // Array of endpoints to try (Vercel/Vite proxy first, then CORS proxy fallbacks)
+  const endpoints = [
+    `${SAAVN_API}?__call=search.getResults&p=1&q=${encodeURIComponent(query)}&_format=json&_marker=0&ctx=wap6dot0&n=25`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(directSaavnUrl)}`
+  ];
 
-    if (res.ok) {
-      const data = await res.json();
-      if (data.results && data.results.length > 0) {
-        const tracks = data.results
-          .filter(s => s.encrypted_media_url)
-          .map(s => {
-            // Decrypt the media URL
-            const decryptedUrl = decryptMediaUrl(s.encrypted_media_url);
-            if (!decryptedUrl) return null;
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) {
+        const text = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          continue;
+        }
 
-            // Upgrade quality to 320kbps
-            const audioUrl = decryptedUrl
-              .replace(/_\d+\.mp4$/, '_320.mp4')
-              .replace(/_\d+_p\.mp4$/, '_320.mp4')
-              .replace(/_\d+\.m4a$/, '_320.m4a');
+        if (data && data.results && data.results.length > 0) {
+          const tracks = data.results
+            .filter(s => s.encrypted_media_url)
+            .map(s => {
+              const decryptedUrl = decryptMediaUrl(s.encrypted_media_url);
+              if (!decryptedUrl) return null;
 
-            // Get high-res artwork
-            const artwork = (s.image || '')
-              .replace('150x150', '500x500')
-              .replace('50x50', '500x500');
+              // Upgrade quality to 320kbps
+              const audioUrl = decryptedUrl
+                .replace(/_\d+\.mp4$/, '_320.mp4')
+                .replace(/_\d+_p\.mp4$/, '_320.mp4')
+                .replace(/_\d+\.m4a$/, '_320.m4a');
 
-            return {
-              id: `saavn-${s.id}`,
-              title: decodeHtml(s.song || 'Unknown'),
-              artist: decodeHtml(s.primary_artists || s.singers || 'Unknown'),
-              movieTitle: decodeHtml(s.album || 'Single'),
-              album: decodeHtml(s.album || 'Single'),
-              artwork: artwork || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=400',
-              audioUrl: audioUrl,
-              duration: parseInt(s.duration) || 240,
-              category: s.language ? capitalizeFirst(s.language) : 'Music',
-              serverSource: `⚡ Saavn ${s['320kbps'] === 'true' ? '320kbps' : '128kbps'} Full Stream`,
-              _needsResolve: false
-            };
-          })
-          .filter(Boolean);
+              const artwork = (s.image || '')
+                .replace('150x150', '500x500')
+                .replace('50x50', '500x500');
 
-        if (tracks.length > 0) return tracks;
+              return {
+                id: `saavn-${s.id}`,
+                title: decodeHtml(s.song || 'Unknown'),
+                artist: decodeHtml(s.primary_artists || s.singers || 'Unknown'),
+                movieTitle: decodeHtml(s.album || 'Single'),
+                album: decodeHtml(s.album || 'Single'),
+                artwork: artwork || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&auto=format&fit=crop&q=80',
+                audioUrl: audioUrl,
+                duration: parseInt(s.duration) || 240,
+                category: s.language ? capitalizeFirst(s.language) : 'Music',
+                serverSource: `⚡ Saavn ${s['320kbps'] === 'true' ? '320kbps' : '128kbps'} Full Stream`,
+                _needsResolve: false
+              };
+            })
+            .filter(Boolean);
+
+          if (tracks.length > 0) return tracks;
+        }
       }
+    } catch (err) {
+      console.warn('API endpoint error:', url, err);
     }
-  } catch (err) {
-    console.warn('JioSaavn API error:', err);
   }
 
   // 2. Fallback: Jamendo (independent artist full songs)
@@ -101,7 +112,7 @@ export const fetchMovieTracksFromApi = async (searchTerm = 'trending songs') => 
           artist: t.artist_name || 'Unknown',
           movieTitle: t.album_name || 'Single',
           album: t.album_name || 'Single',
-          artwork: t.album_image || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=400',
+          artwork: t.album_image || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&auto=format&fit=crop&q=80',
           audioUrl: t.audio,
           duration: t.duration ? Number(t.duration) : 240,
           category: 'Music',
@@ -118,7 +129,7 @@ export const fetchMovieTracksFromApi = async (searchTerm = 'trending songs') => 
 };
 
 /**
- * Resolve audio URL (compatibility export — not used for JioSaavn)
+ * Resolve audio URL (compatibility export)
  */
 export const resolveAudioUrl = async (track) => {
   return track.audioUrl || null;
